@@ -17,6 +17,7 @@ void showBuildNumber() {
     pros::lcd::print(0, "19109F  build %d", BUILD_NUMBER);
 }
 
+// ----- Drive -----------------------------------------------------------------
 // Split arcade: left stick up/down = forward/back, right stick left/right = turn.
 void updateDrive() {
     const int forward = applyDeadband(master.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y));
@@ -26,28 +27,71 @@ void updateDrive() {
     rightDrive.move(std::clamp(forward - turn, -127, 127));
 }
 
-// ----- Cascade lift --------------------------------------------------------
-// Direction the arrows are asking for: 1 = up, -1 = down, 0 = none.
+// ----- Claw ------------------------------------------------------------------
+// One side of the solenoid pushes closed, the other pushes open.
+void setClaw(bool closed) {
+    clawCloseSolenoid.set_value(closed);
+    clawOpenSolenoid.set_value(!closed);
+}
+
+// ----- R2 score macro (state machine) ----------------------------------------
+// Step Idle:     not running.
+// Step Lowering: R2 is held, cascade lowers. Letting go of R2 opens the claw
+//                and ends the macro.
+enum class ScoreStep { Idle, Lowering };
+ScoreStep scoreStep = ScoreStep::Idle;
+
+// Manual cascade direction from L1/L2: 1 = up, -1 = down, 0 = none.
 int liftManualDirection = 0;
 
-// Up arrow = lift up, down arrow = lift down.
-// If both are held, the newest press wins. Letting go of the newest one hands
-// control back to the other arrow if it's still held.
-// Later, any lift macro will be cancelled here when an arrow is pressed.
-void updateLift() {
-    const bool upHeld   = master.get_digital(pros::E_CONTROLLER_DIGITAL_UP);
-    const bool downHeld = master.get_digital(pros::E_CONTROLLER_DIGITAL_DOWN);
+// Reads the buttons that start or cancel things. Newest press wins.
+void readMechanismButtons() {
+    using namespace pros;
 
-    if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_UP))   liftManualDirection = 1;
-    if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_DOWN)) liftManualDirection = -1;
+    // L1 / L2: manual cascade. Cancels the score macro.
+    if (master.get_digital_new_press(E_CONTROLLER_DIGITAL_L1)) {
+        liftManualDirection = 1;
+        scoreStep = ScoreStep::Idle;
+    }
+    if (master.get_digital_new_press(E_CONTROLLER_DIGITAL_L2)) {
+        liftManualDirection = -1;
+        scoreStep = ScoreStep::Idle;
+    }
 
-    if (liftManualDirection == 1 && !upHeld)    liftManualDirection = downHeld ? -1 : 0;
-    if (liftManualDirection == -1 && !downHeld) liftManualDirection = upHeld ? 1 : 0;
+    // R1: close the claw (by hand). Cancels the score macro, since it moves the claw.
+    if (master.get_digital_new_press(E_CONTROLLER_DIGITAL_R1)) {
+        setClaw(true);
+        scoreStep = ScoreStep::Idle;
+    }
+
+    // R2: start the score macro. Takes over the cascade from L1/L2.
+    if (master.get_digital_new_press(E_CONTROLLER_DIGITAL_R2)) {
+        scoreStep = ScoreStep::Lowering;
+        liftManualDirection = 0;
+    }
+
+    // If both L1 and L2 are held and the newest is let go, hand back to the other.
+    const bool l1Held = master.get_digital(E_CONTROLLER_DIGITAL_L1);
+    const bool l2Held = master.get_digital(E_CONTROLLER_DIGITAL_L2);
+    if (liftManualDirection == 1 && !l1Held)  liftManualDirection = l2Held ? -1 : 0;
+    if (liftManualDirection == -1 && !l2Held) liftManualDirection = l1Held ? 1 : 0;
+}
+
+// Runs one step of the score macro, or manual control, for the cascade.
+void updateCascadeAndScore() {
+    if (scoreStep == ScoreStep::Lowering) {
+        if (master.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
+            cascadeLift.move(-LIFT_SCORE_POWER);    // step 1: lower while held
+            return;
+        }
+        setClaw(false);                              // step 2: R2 let go -> open claw
+        scoreStep = ScoreStep::Idle;                 // done
+    }
 
     if (liftManualDirection != 0) {
         cascadeLift.move(liftManualDirection * LIFT_MANUAL_POWER);
     } else {
-        cascadeLift.brake();  // uses LIFT_BRAKE_MODE (hold)
+        cascadeLift.brake();  // hold where it is (LIFT_BRAKE_MODE)
     }
 }
 
@@ -56,6 +100,7 @@ void updateLift() {
 void initialize() {
     pros::lcd::initialize();
     cascadeLift.set_brake_mode_all(LIFT_BRAKE_MODE);
+    setClaw(CLAW_CLOSED_AT_BOOT);
     showBuildNumber();
 }
 
@@ -77,9 +122,8 @@ void opcontrol() {
 
     while (true) {
         updateDrive();
-        updateLift();
-
-        // Mechanism macros (state machines) will go here, one per mechanism.
+        readMechanismButtons();
+        updateCascadeAndScore();
 
         pros::delay(DRIVER_LOOP_DELAY_MS);
     }
