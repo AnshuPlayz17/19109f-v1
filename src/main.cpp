@@ -19,13 +19,28 @@ void showBuildNumber() {
 }
 
 // ----- Drive -----------------------------------------------------------------
+// Power to each side, -127 to 127. Runs all 3 motors on that side.
+void setDrive(int leftPower, int rightPower) {
+    leftDrive.move(leftPower);
+    leftDrive55W.move(leftPower);
+    rightDrive.move(rightPower);
+    rightDrive55W.move(rightPower);
+}
+
+void setDriveBrakeMode(pros::MotorBrake mode) {
+    leftDrive.set_brake_mode_all(mode);
+    leftDrive55W.set_brake_mode_all(mode);
+    rightDrive.set_brake_mode_all(mode);
+    rightDrive55W.set_brake_mode_all(mode);
+}
+
 // Split arcade: left stick up/down = forward/back, right stick left/right = turn.
 void updateDrive() {
     const int forward = applyDeadband(master.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y));
     const int turn    = applyDeadband(master.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_X));
 
-    leftDrive.move(std::clamp(forward + turn, -127, 127));
-    rightDrive.move(std::clamp(forward - turn, -127, 127));
+    setDrive(std::clamp(forward + turn, -127, 127),
+             std::clamp(forward - turn, -127, 127));
 }
 
 // ----- Claw ------------------------------------------------------------------
@@ -127,13 +142,11 @@ void disabled() {}
 void competition_initialize() {}
 
 void autonomous() {
-    leftDrive.set_brake_mode_all(AUTON_BRAKE_MODE);
-    rightDrive.set_brake_mode_all(AUTON_BRAKE_MODE);
+    setDriveBrakeMode(AUTON_BRAKE_MODE);
 }
 
 void opcontrol() {
-    leftDrive.set_brake_mode_all(DRIVER_BRAKE_MODE);
-    rightDrive.set_brake_mode_all(DRIVER_BRAKE_MODE);
+    setDriveBrakeMode(DRIVER_BRAKE_MODE);
 
     // Print again here in case the controller wasn't connected at boot.
     showBuildNumber();
