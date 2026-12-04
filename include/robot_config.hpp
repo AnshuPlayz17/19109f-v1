@@ -8,7 +8,7 @@
 // ----- Build number ----------------------------------------------------------
 // Shown on the controller and the brain screen at boot, so you can tell which
 // code is on the robot. Raise it by 1 with every change.
-constexpr int BUILD_NUMBER = 6;
+constexpr int BUILD_NUMBER = 7;
 
 // ----- Motor ports -----------------------------------------------------------
 // A negative port means that motor runs reversed (the PROS 4 convention).
@@ -41,6 +41,9 @@ constexpr pros::MotorBrake AUTON_BRAKE_MODE  = pros::MotorBrake::brake;
 
 // How often the driver loop runs, in milliseconds.
 constexpr int DRIVER_LOOP_DELAY_MS = 10;
+
+// The controller screen ignores updates sent faster than this (ms).
+constexpr int CONTROLLER_SCREEN_DELAY_MS = 50;
 
 // ----- Cascade lift tuning --------------------------------------------------
 constexpr pros::MotorGears LIFT_GEARSET = pros::MotorGears::green;  // green 200 rpm cartridge

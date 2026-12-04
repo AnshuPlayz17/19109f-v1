@@ -2,6 +2,7 @@
 #include "robot_config.hpp"
 
 #include <algorithm>
+#include <cstdint>
 #include <cstdlib>
 
 namespace {
@@ -30,9 +31,11 @@ void updateDrive() {
 // ----- Claw ------------------------------------------------------------------
 // One side of the solenoid pushes closed, the other pushes open.
 bool clawClosed = CLAW_CLOSED_AT_BOOT;
+bool clawScreenNeedsUpdate = true;  // show the claw state on the controller
 
 void setClaw(bool closed) {
     clawClosed = closed;
+    clawScreenNeedsUpdate = true;
     clawCloseSolenoid.set_value(closed);
     clawOpenSolenoid.set_value(!closed);
 }
@@ -98,6 +101,18 @@ void updateCascadeAndScore() {
     }
 }
 
+// Controller line 2 shows what the code is telling the claw to do.
+// If the screen says CLOSED but the claw is open, A and B are swapped.
+void updateClawScreen() {
+    static std::uint32_t lastPrintMs = 0;
+    const std::uint32_t now = pros::millis();
+    if (!clawScreenNeedsUpdate || now - lastPrintMs < CONTROLLER_SCREEN_DELAY_MS) return;
+
+    master.print(1, 0, clawClosed ? "Claw CLOSED" : "Claw OPEN  ");
+    lastPrintMs = now;
+    clawScreenNeedsUpdate = false;
+}
+
 }  // namespace
 
 void initialize() {
@@ -122,11 +137,14 @@ void opcontrol() {
 
     // Print again here in case the controller wasn't connected at boot.
     showBuildNumber();
+    pros::delay(CONTROLLER_SCREEN_DELAY_MS);  // let the build number print first
+    clawScreenNeedsUpdate = true;
 
     while (true) {
         updateDrive();
         readMechanismButtons();
         updateCascadeAndScore();
+        updateClawScreen();
 
         pros::delay(DRIVER_LOOP_DELAY_MS);
     }
