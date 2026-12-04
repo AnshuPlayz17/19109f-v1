@@ -8,7 +8,7 @@
 // ----- Build number ----------------------------------------------------------
 // Shown on the controller and the brain screen at boot, so you can tell which
 // code is on the robot. Raise it by 1 with every change.
-constexpr int BUILD_NUMBER = 1;
+constexpr int BUILD_NUMBER = 2;
 
 // ----- Motor ports -----------------------------------------------------------
 // A negative port means that motor runs reversed (the PROS 4 convention).
@@ -33,7 +33,7 @@ constexpr double DRIVE_WHEEL_DIAMETER_IN = 3.25;  // 2 omni + 1 traction per sid
 // ----- Driver control tuning -------------------------------------------------
 // Stick values run from -127 to 127. Values smaller than this count as 0,
 // so the robot doesn't creep when the sticks are let go.
-constexpr int DRIVE_DEADBAND = 5;
+constexpr int DRIVE_DEADBAND = 10;
 
 // Coast in driver control (smooth to drive), brake in autonomous (stops exactly).
 constexpr pros::MotorBrake DRIVER_BRAKE_MODE = pros::MotorBrake::coast;
