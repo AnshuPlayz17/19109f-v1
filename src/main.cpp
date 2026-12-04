@@ -26,10 +26,36 @@ void updateDrive() {
     rightDrive.move(std::clamp(forward - turn, -127, 127));
 }
 
+// ----- Cascade lift --------------------------------------------------------
+// Direction the arrows are asking for: 1 = up, -1 = down, 0 = none.
+int liftManualDirection = 0;
+
+// Up arrow = lift up, down arrow = lift down.
+// If both are held, the newest press wins. Letting go of the newest one hands
+// control back to the other arrow if it's still held.
+// Later, any lift macro will be cancelled here when an arrow is pressed.
+void updateLift() {
+    const bool upHeld   = master.get_digital(pros::E_CONTROLLER_DIGITAL_UP);
+    const bool downHeld = master.get_digital(pros::E_CONTROLLER_DIGITAL_DOWN);
+
+    if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_UP))   liftManualDirection = 1;
+    if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_DOWN)) liftManualDirection = -1;
+
+    if (liftManualDirection == 1 && !upHeld)    liftManualDirection = downHeld ? -1 : 0;
+    if (liftManualDirection == -1 && !downHeld) liftManualDirection = upHeld ? 1 : 0;
+
+    if (liftManualDirection != 0) {
+        cascadeLift.move(liftManualDirection * LIFT_MANUAL_POWER);
+    } else {
+        cascadeLift.brake();  // uses LIFT_BRAKE_MODE (hold)
+    }
+}
+
 }  // namespace
 
 void initialize() {
     pros::lcd::initialize();
+    cascadeLift.set_brake_mode_all(LIFT_BRAKE_MODE);
     showBuildNumber();
 }
 
@@ -51,6 +77,7 @@ void opcontrol() {
 
     while (true) {
         updateDrive();
+        updateLift();
 
         // Mechanism macros (state machines) will go here, one per mechanism.
 

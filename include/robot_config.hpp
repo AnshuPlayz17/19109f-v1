@@ -8,7 +8,7 @@
 // ----- Build number ----------------------------------------------------------
 // Shown on the controller and the brain screen at boot, so you can tell which
 // code is on the robot. Raise it by 1 with every change.
-constexpr int BUILD_NUMBER = 3;
+constexpr int BUILD_NUMBER = 4;
 
 // ----- Motor ports -----------------------------------------------------------
 // A negative port means that motor runs reversed (the PROS 4 convention).
@@ -17,7 +17,7 @@ constexpr int LEFT_FRONT_DRIVE_PORT  = -19;
 constexpr int RIGHT_BACK_DRIVE_PORT  =   1;
 constexpr int RIGHT_FRONT_DRIVE_PORT =   6;
 
-// Cascade motors: ports noted here, not used in the code yet.
+// Cascade lift motors. If the up arrow moves the lift DOWN, flip both signs.
 constexpr int LEFT_CASCADE_PORT  =  8;
 constexpr int RIGHT_CASCADE_PORT = -9;
 
@@ -42,7 +42,15 @@ constexpr pros::MotorBrake AUTON_BRAKE_MODE  = pros::MotorBrake::brake;
 // How often the driver loop runs, in milliseconds.
 constexpr int DRIVER_LOOP_DELAY_MS = 10;
 
+// ----- Cascade lift tuning --------------------------------------------------
+constexpr pros::MotorGears LIFT_GEARSET = pros::MotorGears::red;  // red 100 rpm cartridge
+// Power while an arrow is held, 0 to 127 (127 = full). Not confirmed yet.
+constexpr int LIFT_MANUAL_POWER = 127;
+// What the lift does when no arrow is held. Hold keeps it from sliding down.
+constexpr pros::MotorBrake LIFT_BRAKE_MODE = pros::MotorBrake::hold;
+
 // ----- Devices (created in src/robot_config.cpp) ----------------------------
 extern pros::Controller master;
 extern pros::MotorGroup leftDrive;
 extern pros::MotorGroup rightDrive;
+extern pros::MotorGroup cascadeLift;
