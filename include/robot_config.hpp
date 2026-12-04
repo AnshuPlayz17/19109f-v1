@@ -8,7 +8,7 @@
 // ----- Build number ----------------------------------------------------------
 // Shown on the controller and the brain screen at boot, so you can tell which
 // code is on the robot. Raise it by 1 with every change.
-constexpr int BUILD_NUMBER = 2;
+constexpr int BUILD_NUMBER = 3;
 
 // ----- Motor ports -----------------------------------------------------------
 // A negative port means that motor runs reversed (the PROS 4 convention).
