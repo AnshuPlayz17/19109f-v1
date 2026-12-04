@@ -29,7 +29,10 @@ void updateDrive() {
 
 // ----- Claw ------------------------------------------------------------------
 // One side of the solenoid pushes closed, the other pushes open.
+bool clawClosed = CLAW_CLOSED_AT_BOOT;
+
 void setClaw(bool closed) {
+    clawClosed = closed;
     clawCloseSolenoid.set_value(closed);
     clawOpenSolenoid.set_value(!closed);
 }
@@ -58,9 +61,9 @@ void readMechanismButtons() {
         scoreStep = ScoreStep::Idle;
     }
 
-    // R1: close the claw (by hand). Cancels the score macro, since it moves the claw.
+    // R1: toggle the claw (closed <-> open). Cancels the score macro, since it moves the claw.
     if (master.get_digital_new_press(E_CONTROLLER_DIGITAL_R1)) {
-        setClaw(true);
+        setClaw(!clawClosed);
         scoreStep = ScoreStep::Idle;
     }
 
