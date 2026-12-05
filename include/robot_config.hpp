@@ -8,7 +8,7 @@
 // ----- Build number ----------------------------------------------------------
 // Shown on the controller and the brain screen at boot, so you can tell which
 // code is on the robot. Raise it by 1 with every change.
-constexpr int BUILD_NUMBER = 9;
+constexpr int BUILD_NUMBER = 10;
 
 // ----- Motor ports -----------------------------------------------------------
 // A negative port means that motor runs reversed (the PROS 4 convention).
@@ -18,7 +18,7 @@ constexpr int RIGHT_BACK_DRIVE_PORT  =   1;
 constexpr int RIGHT_FRONT_DRIVE_PORT =   6;
 
 // 5.5W drive motors (one per side, 200 rpm).
-constexpr int LEFT_55W_DRIVE_PORT  = 10;
+constexpr int LEFT_55W_DRIVE_PORT  = -10;  // reversed (checked on robot)
 constexpr int RIGHT_55W_DRIVE_PORT = 11;
 
 // Cascade lift motors. If L1 moves the lift DOWN, flip both signs.
