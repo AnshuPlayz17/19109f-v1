@@ -8,7 +8,7 @@
 // ----- Build number ----------------------------------------------------------
 // Shown on the controller and the brain screen at boot, so you can tell which
 // code is on the robot. Raise it by 1 with every change.
-constexpr int BUILD_NUMBER = 15;
+constexpr int BUILD_NUMBER = 16;
 
 // ----- Motor ports -----------------------------------------------------------
 // A negative port means that motor runs reversed (the PROS 4 convention).
@@ -65,6 +65,38 @@ constexpr pros::MotorBrake LIFT_BRAKE_MODE = pros::MotorBrake::hold;
 constexpr char CLAW_SOLENOID_PORT = 'B';
 constexpr bool CLAW_SOLENOID_ON_MEANS_CLOSED = false;  // on = open, off = closed (checked on robot)
 constexpr bool CLAW_CLOSED_AT_BOOT = false;     // claw starts open
+
+// ----- Autonomous: drive tuning ---------------------------------------------
+// Distance between the middle of the left wheels and the middle of the right
+// wheels, in inches. Used to work out turns from the motor encoders.
+// NOT MEASURED YET: measure it on the robot and put the real number here.
+constexpr double DRIVE_TRACK_WIDTH_IN = 12.0;
+
+constexpr int    AUTON_DRIVE_MAX_POWER    = 90;    // top driving speed (0-127)
+constexpr int    AUTON_DRIVE_MIN_POWER    = 20;    // slowest speed near the target, so it doesn't stall
+constexpr double AUTON_DRIVE_KP           = 15.0;  // power per inch left: how quickly it slows near the target
+constexpr double AUTON_DRIVE_TOLERANCE_IN = 0.5;   // within this many inches = arrived
+
+constexpr int    AUTON_TURN_MAX_POWER     = 70;    // top turning speed (0-127)
+constexpr int    AUTON_TURN_MIN_POWER     = AUTON_DRIVE_MIN_POWER;  // slowest turning speed near the angle
+constexpr double AUTON_TURN_KP            = 1.5;   // power per degree left: how quickly it slows near the angle
+constexpr double AUTON_TURN_TOLERANCE_DEG = 2.0;   // within this many degrees = turned
+
+constexpr int AUTON_MOVE_TIMEOUT_MS = 2000;  // give up on one move after this long (stuck on something)
+constexpr int AUTON_PAUSE_MS        = 100;   // pause between moves
+constexpr int AUTON_LOOP_DELAY_MS   = 10;    // how often a move checks its progress
+
+// ----- Auto 1 path -----------------------------------------------------------
+constexpr double AUTO1_FORWARD_1_IN   = 10.0;   // 1. forward
+constexpr double AUTO1_TURN_LEFT_DEG  = 180.0;  // 2. turn left (turn around)
+constexpr double AUTO1_FORWARD_2_IN   = 12.0;   // 3. forward
+constexpr double AUTO1_BACKWARD_1_IN  = 9.0;    // 4. backward
+constexpr double AUTO1_FORWARD_3_IN   = 12.0;   // 5. forward
+constexpr double AUTO1_BACKWARD_2_IN  = 6.0;    // 6. backward
+
+// ----- Auto selector ----------------------------------------------------------
+// Hold A + B, then press an arrow to switch autos (right/up = next, left/down = previous).
+constexpr int AUTO_SELECTOR_LOOP_DELAY_MS = 20;  // how often the selector checks the buttons
 
 // ----- Devices (created in src/robot_config.cpp) ----------------------------
 extern pros::Controller master;

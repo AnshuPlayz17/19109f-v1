@@ -1,8 +1,9 @@
 #include "main.h"
 #include "robot_config.hpp"
+#include "drive.hpp"
+#include "autons.hpp"
 
 #include <algorithm>
-#include <cstdint>
 #include <cstdlib>
 
 namespace {
@@ -12,28 +13,7 @@ int applyDeadband(int value) {
     return std::abs(value) < DRIVE_DEADBAND ? 0 : value;
 }
 
-// Print the build number on the controller and the brain screen.
-void showBuildNumber() {
-    master.print(0, 0, "Build %d", BUILD_NUMBER);
-    pros::lcd::print(0, "19109F  build %d", BUILD_NUMBER);
-}
-
 // ----- Drive -----------------------------------------------------------------
-// Power to each side, -127 to 127. Runs all 3 motors on that side.
-void setDrive(int leftPower, int rightPower) {
-    leftDrive.move(leftPower);
-    leftDrive55W.move(leftPower);
-    rightDrive.move(rightPower);
-    rightDrive55W.move(rightPower);
-}
-
-void setDriveBrakeMode(pros::MotorBrake mode) {
-    leftDrive.set_brake_mode_all(mode);
-    leftDrive55W.set_brake_mode_all(mode);
-    rightDrive.set_brake_mode_all(mode);
-    rightDrive55W.set_brake_mode_all(mode);
-}
-
 // Split arcade: left stick up/down = forward/back, right stick left/right = turn.
 void updateDrive() {
     const int forward = applyDeadband(master.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y));
@@ -46,11 +26,9 @@ void updateDrive() {
 // ----- Claw ------------------------------------------------------------------
 // One solenoid: on/off picks closed/open (see CLAW_SOLENOID_ON_MEANS_CLOSED).
 bool clawClosed = CLAW_CLOSED_AT_BOOT;
-bool clawScreenNeedsUpdate = true;  // show the claw state on the controller
 
 void setClaw(bool closed) {
     clawClosed = closed;
-    clawScreenNeedsUpdate = true;
     clawSolenoid.set_value(closed == CLAW_SOLENOID_ON_MEANS_CLOSED);
 }
 
@@ -115,16 +93,25 @@ void updateCascadeAndScore() {
     }
 }
 
-// Controller line 2 shows what the code is telling the claw to do.
-// If the screen says CLOSED but the claw is open, flip CLAW_SOLENOID_ON_MEANS_CLOSED.
-void updateClawScreen() {
-    static std::uint32_t lastPrintMs = 0;
-    const std::uint32_t now = pros::millis();
-    if (!clawScreenNeedsUpdate || now - lastPrintMs < CONTROLLER_SCREEN_DELAY_MS) return;
+// ----- Screens ---------------------------------------------------------------
+// Controller: line 1 = build, line 2 = claw, line 3 = picked auto.
+// The controller only takes one line every 50 ms, so this prints one line at a
+// time, over and over. If the screen says CLOSED but the claw is open, flip
+// CLAW_SOLENOID_ON_MEANS_CLOSED.
+void screenLoop() {
+    int line = 0;
+    while (true) {
+        switch (line) {
+            case 0: master.print(0, 0, "Build %d        ", BUILD_NUMBER); break;
+            case 1: master.print(1, 0, clawClosed ? "Claw CLOSED    " : "Claw OPEN      "); break;
+            case 2: master.print(2, 0, "%-15s", selectedAutonName()); break;
+        }
+        pros::lcd::print(0, "19109F  build %d", BUILD_NUMBER);
+        pros::lcd::print(1, "%s", selectedAutonName());
 
-    master.print(1, 0, clawClosed ? "Claw CLOSED" : "Claw OPEN  ");
-    lastPrintMs = now;
-    clawScreenNeedsUpdate = false;
+        line = (line + 1) % 3;
+        pros::delay(CONTROLLER_SCREEN_DELAY_MS);
+    }
 }
 
 }  // namespace
@@ -133,7 +120,8 @@ void initialize() {
     pros::lcd::initialize();
     cascadeLift.set_brake_mode_all(LIFT_BRAKE_MODE);
     setClaw(CLAW_CLOSED_AT_BOOT);
-    showBuildNumber();
+    startAutonSelector();
+    static pros::Task screenTask(screenLoop, "screens");
 }
 
 void disabled() {}
@@ -142,21 +130,16 @@ void competition_initialize() {}
 
 void autonomous() {
     setDriveBrakeMode(AUTON_BRAKE_MODE);
+    runSelectedAuton();
 }
 
 void opcontrol() {
     setDriveBrakeMode(DRIVER_BRAKE_MODE);
 
-    // Print again here in case the controller wasn't connected at boot.
-    showBuildNumber();
-    pros::delay(CONTROLLER_SCREEN_DELAY_MS);  // let the build number print first
-    clawScreenNeedsUpdate = true;
-
     while (true) {
         updateDrive();
         readMechanismButtons();
         updateCascadeAndScore();
-        updateClawScreen();
 
         pros::delay(DRIVER_LOOP_DELAY_MS);
     }
