@@ -44,15 +44,14 @@ void updateDrive() {
 }
 
 // ----- Claw ------------------------------------------------------------------
-// One side of the solenoid pushes closed, the other pushes open.
+// One solenoid: on/off picks closed/open (see CLAW_SOLENOID_ON_MEANS_CLOSED).
 bool clawClosed = CLAW_CLOSED_AT_BOOT;
 bool clawScreenNeedsUpdate = true;  // show the claw state on the controller
 
 void setClaw(bool closed) {
     clawClosed = closed;
     clawScreenNeedsUpdate = true;
-    clawCloseSolenoid.set_value(closed);
-    clawOpenSolenoid.set_value(!closed);
+    clawSolenoid.set_value(closed == CLAW_SOLENOID_ON_MEANS_CLOSED);
 }
 
 // ----- R2 score macro (state machine) ----------------------------------------
@@ -117,7 +116,7 @@ void updateCascadeAndScore() {
 }
 
 // Controller line 2 shows what the code is telling the claw to do.
-// If the screen says CLOSED but the claw is open, A and B are swapped.
+// If the screen says CLOSED but the claw is open, flip CLAW_SOLENOID_ON_MEANS_CLOSED.
 void updateClawScreen() {
     static std::uint32_t lastPrintMs = 0;
     const std::uint32_t now = pros::millis();
