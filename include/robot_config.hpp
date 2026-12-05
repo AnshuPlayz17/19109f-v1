@@ -8,7 +8,7 @@
 // ----- Build number ----------------------------------------------------------
 // Shown on the controller and the brain screen at boot, so you can tell which
 // code is on the robot. Raise it by 1 with every change.
-constexpr int BUILD_NUMBER = 13;
+constexpr int BUILD_NUMBER = 14;
 
 // ----- Motor ports -----------------------------------------------------------
 // A negative port means that motor runs reversed (the PROS 4 convention).
@@ -52,18 +52,18 @@ constexpr int CONTROLLER_SCREEN_DELAY_MS = 50;
 
 // ----- Cascade lift tuning --------------------------------------------------
 constexpr pros::MotorGears LIFT_GEARSET = pros::MotorGears::green;  // green 200 rpm cartridge
-// Power while L1 / L2 is held, 0 to 127 (127 = full). Not confirmed yet.
+// Power while L1 / L2 is held, 0 to 127. 127 = full speed (team wants max).
 constexpr int LIFT_MANUAL_POWER = 127;
-// Power while R2 (score) lowers the cascade, 0 to 127. Not confirmed yet.
+// Power while R2 (score) lowers the cascade, 0 to 127. 127 = full speed (team wants max).
 constexpr int LIFT_SCORE_POWER = 127;
 // What the lift does when no arrow is held. Hold keeps it from sliding down.
 constexpr pros::MotorBrake LIFT_BRAKE_MODE = pros::MotorBrake::hold;
 
 // ----- Claw piston -----------------------------------------------------------
-// One piston on one solenoid port. On = claw closed, off = claw open.
+// One piston on one solenoid port.
 // If the claw opens when it should close, set CLAW_SOLENOID_ON_MEANS_CLOSED to false.
 constexpr char CLAW_SOLENOID_PORT = 'B';
-constexpr bool CLAW_SOLENOID_ON_MEANS_CLOSED = true;
+constexpr bool CLAW_SOLENOID_ON_MEANS_CLOSED = false;  // on = open, off = closed (checked on robot)
 constexpr bool CLAW_CLOSED_AT_BOOT = true;      // claw starts closed (holds a preload)
 
 // ----- Devices (created in src/robot_config.cpp) ----------------------------
