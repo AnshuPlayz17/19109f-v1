@@ -8,7 +8,7 @@
 // ----- Build number ----------------------------------------------------------
 // Shown on the controller and the brain screen at boot, so you can tell which
 // code is on the robot. Raise it by 1 with every change.
-constexpr int BUILD_NUMBER = 12;
+constexpr int BUILD_NUMBER = 13;
 
 // ----- Motor ports -----------------------------------------------------------
 // A negative port means that motor runs reversed (the PROS 4 convention).
@@ -64,7 +64,7 @@ constexpr pros::MotorBrake LIFT_BRAKE_MODE = pros::MotorBrake::hold;
 // If the claw opens when it should close, set CLAW_SOLENOID_ON_MEANS_CLOSED to false.
 constexpr char CLAW_SOLENOID_PORT = 'B';
 constexpr bool CLAW_SOLENOID_ON_MEANS_CLOSED = true;
-constexpr bool CLAW_CLOSED_AT_BOOT = false;     // claw starts open, ready to grab
+constexpr bool CLAW_CLOSED_AT_BOOT = true;      // claw starts closed (holds a preload)
 
 // ----- Devices (created in src/robot_config.cpp) ----------------------------
 extern pros::Controller master;
